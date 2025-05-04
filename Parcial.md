@@ -1,82 +1,110 @@
-# Explicación del código y diagrama de clases 
+#  Interacción entre Clases y Estructura del Proyecto
+
+Este documento describe cómo interactúan las distintas clases del proyecto desarrollado con Unity y C#. También se identifican los patrones de diseño aplicados, el uso de interfaces y estructuras de datos.
+
+---
+
+##  Herencia
+
+### `SceneHandler`, `Menu`, `Info`
+
+- **`SceneHandler`** actúa como clase base, con un método protegido `ChangeScene(string)` que permite cambiar entre escenas.
+- **`Menu`** y **`Info`** heredan de `SceneHandler` para reutilizar esta funcionalidad.
+- Esto promueve la reutilización de código y el principio DRY (Don't Repeat Yourself).
+
+---
+
+##  Interfaces
+
+### `IComponent` y `MuerteEnemigo`
+
+- La interfaz `IComponent` define un contrato con el método `Muerte()`.
+- `MuerteEnemigo` implementa esta interfaz.
+- Gracias a esto, otras clases como `BulletMove` pueden invocar `Muerte()` sin depender de la implementación específica, promoviendo el principio de inversión de dependencias (SOLID).
+
+---
+
+##  Patrones de Diseño
+
+### 1. Singleton
+
+#### `GameController`
+
+- Implementa el patrón Singleton a través de una propiedad `Instance`.
+- Permite acceder globalmente al controlador del juego desde otras clases como `BulletMove` o `EnemyShooter`.
+
+#### `GlobalEventSystem`
+
+- También implementa un Singleton usando `DontDestroyOnLoad()` y validación de instancia para asegurar que solo haya un objeto durante toda la vida del juego.
+- Se encarga de la música de fondo y se mantiene entre escenas.
+
+---
+
+##  Lógica de Disparo y Daño
+
+### `EnemyShooter`
+
+- Encargado de crear y disparar balas (`BulletMove`) a un objetivo (`Transform target`).
+- Calcula la distancia al jugador, y si está dentro de rango, instancia una bala y la configura como "enemiga".
+
+### `BulletMove`
+
+- Mueve la bala en la dirección definida.
+- Detecta colisiones con enemigos o jugadores:
+  - Si golpea al jugador, le hace daño (`PlayerHealth.TakeDamage()`).
+  - Si golpea un enemigo, lo elimina llamando `Muerte()` en su `IComponent`.
+
+- También lleva un **registro de balas activas** mediante una **cola (`Queue<BulletMove>`)**, lo cual podría utilizarse para optimizar rendimiento (por ejemplo, aplicando object pooling en el futuro).
+
+---
+
+##  Lógica General del Juego
+
+### `GameController`
+
+- Gestiona el estado global del juego:
+  - Puntuación.
+  - Condición de victoria o derrota.
+  - Cantidad de enemigos restantes mediante un **diccionario (`Dictionary<string, int>`)** que guarda el tipo de enemigo y su número.
+- Otras clases como `BulletMove` o `MuerteEnemigo` informan al `GameController` sobre bajas enemigas.
+
+---
+
+##  Interfaz de Usuario
+
+### `Menu` y `Info`
+
+- Definen botones para iniciar el juego, mostrar información o salir.
+- Usan el método `ChangeScene` heredado para navegar entre escenas.
+
+---
+
+##  Audio Global
+
+### `GlobalEventSystem`
+
+- Se asegura de reproducir música entre escenas sin cortarse al cambiar de escena.
+- Controla la música desde el `AudioSource` que acompaña al objeto.
+
+---
+
+##  Relaciones entre clases
+
+| Clase           | Interacción principal                                                                 |
+|------------------|----------------------------------------------------------------------------------------|
+| `BulletMove`     | Interactúa con `GameController`, `MuerteEnemigo`, `PlayerHealth`                      |
+| `EnemyShooter`   | Instancia objetos de tipo `BulletMove`                                                |
+| `GameController` | Es accedido globalmente como Singleton                                                |
+| `Menu`/`Info`    | Cambian escenas mediante herencia de `SceneHandler`                                   |
+| `MuerteEnemigo`  | Implementa la interfaz `IComponent`, llamada desde `BulletMove`                       |
+| `GlobalEventSystem` | Persiste entre escenas y controla el audio global                                  |
+
+---
+
+## Diagrama de clases completo 
+
+![Diagrama de clases](https://github.com/user-attachments/assets/8b913bd8-114e-48dd-aac8-23879e38d63e)
 
 
-## # 1. GameController (Patrón Singleton)
-
-Esta clase controla la lógica del juego, el puntaje, la eliminación de enemigos y la reinicialización del juego. Implementa el patrón Singleton, lo que significa que solo habrá una instancia de esta clase en todo el juego. Esto se asegura a través de la propiedad estática Instance.
-
-Interacciones:
-
-Controla y gestiona el puntaje y el estado del juego, interactuando con la clase EnemyController para eliminar enemigos y actualizar el puntaje.
-
-Accede a las instancias de EnemyController, BulletMove y Enemigo a través de métodos de la interfaz de usuario o eventos de juego.
-
-
-
-## 2. SceneHandler
-
-Se encarga de gestionar las transiciones entre escenas en el juego.
-
-Interacciones:
-
-Se relaciona directamente con las clases Menu y Info, implementando la interfaz IScene, lo que le permite cambiar las escenas según las necesidades del juego.
-
-Utiliza el método ChangeScene() para realizar cambios de una escena a otra, como cuando el jugador accede al menú o a la información dentro del juego.
-
-## 3. Menu e Info (Implementan IScene)
-
-Ambas clases representan diferentes pantallas dentro del juego (el menú principal y la pantalla de información). Ambas implementan la interfaz IScene, que permite el cambio de escenas de manera uniforme y coherente.
-
-Interacciones:
-
-Ambas clases implementan el método ChangeScene() de la interfaz IScene, lo que les permite interactuar con la clase SceneHandler para cambiar entre diferentes pantallas en el juego.
-
-Menu podría ser usado para el inicio del juego o las opciones, mientras que Info puede usarse para mostrar información sobre el juego o instrucciones.
-
-## 4. EnemyController
-
- Se encarga de gestionar la creación, el movimiento y la eliminación de los enemigos dentro del juego. Es responsable de generar los enemigos y hacer que se desplacen por el campo de batalla.
-
-Interacciones:
-
-Colabora con Enemigo para instanciar los enemigos y los mueve por el escenario de acuerdo con la lógica del juego.
-
-Llama a EliminarEnemigo() dentro de la clase GameController cuando un enemigo es destruido.
-
-Revisa las condiciones de la llegada de los enemigos al final del campo de batalla y realiza las acciones correspondientes.
-
-
-## 5. BulletMove (Patrón Object Pool)
-Propósito: Se encarga del movimiento de los proyectiles dentro del juego. Implementa el patrón Object Pool, lo que significa que las instancias de los proyectiles no se crean y destruyen constantemente, sino que se reutilizan de una cola de objetos cuando ya no están en uso.
-
-Interacciones:
-
-Los proyectiles se mueven y colisionan con los enemigos. Cuando un proyectil colisiona con un enemigo, se llama a OnTriggerEnter2D() para procesar la colisión.
-
-Si el proyectil ya ha sido disparado y se encuentra fuera de la pantalla o ha impactado con un enemigo, se devuelve al pool mediante el método VolverAlPool().
-
-Utiliza una cola de instancias bulletPool para gestionar los proyectiles de manera eficiente y evitar la sobrecarga de crear nuevos objetos constantemente.
-
-## 6. MuerteEnemigo
-Propósito: Gestiona la muerte de los enemigos cuando estos son destruidos, tanto visual como lógicamente. Esta clase está diseñada para cumplir con la interfaz IComponent, que asegura que se sigan ciertos comportamientos estándar al eliminar componentes del juego.
-
-Interacciones:
-
-La clase Enemigo invoca Muerte() de MuerteEnemigo cuando un enemigo es destruido, delegando el proceso de la eliminación en este componente.
-
-Asegura que los enemigos sean eliminados de manera coherente, asegurando que cualquier tipo de animación o efecto especial asociado con la muerte del enemigo sea ejecutado correctamente.
-
-## 7. Interacción Global
-Interacción de las clases:
-
-GameController es la clase central que coordina la lógica del juego, la puntuación, y la creación y destrucción de enemigos. Está directamente vinculada a EnemyController para la gestión de enemigos y a BulletMove para gestionar los proyectiles.
-
-SceneHandler y las clases Menu e Info interactúan con GameController a través de las transiciones de escenas.
-
-EnemyController y Enemigo se encargan de la creación, movimiento y muerte de los enemigos, mientras que BulletMove se ocupa de los proyectiles, siendo un componente crucial para la interacción entre estos dos últimos.
-
-La reutilización de objetos en BulletMove (patrón Object Pool) y la gestión del estado del juego por GameController (patrón Singleton) permiten que el juego sea eficiente y optimizado.
-
-![Diagrama de clases](https://github.com/user-attachments/assets/ad612aee-4cdb-4ed9-8bab-13e3900d0687)
 
 
