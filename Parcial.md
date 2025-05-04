@@ -39,7 +39,7 @@ Este documento describe cómo interactúan las distintas clases del proyecto des
 - Se encarga de la música de fondo y se mantiene entre escenas.
 
 ### 2. Object Pool 
-- En BulletMove (con su Queue interna)
+- Patrón creacional que reutiliza los proyectiles en lugar de crearlos y destruirlos continuamente los reutilizo en BulletMove (con su Queue interna)
 
 
 
