@@ -33,6 +33,12 @@ Este documento describe cómo interactúan las distintas clases del proyecto des
 - Implementa el patrón Singleton a través de una propiedad `Instance`.
 - Permite acceder globalmente al controlador del juego desde otras clases como `BulletMove` o `EnemyShooter`.
 
+
+### 2. Object Pool 
+- En BulletMove (con su Queue interna)
+
+
+
 #### `GlobalEventSystem`
 
 - También implementa un Singleton usando `DontDestroyOnLoad()` y validación de instancia para asegurar que solo haya un objeto durante toda la vida del juego.
