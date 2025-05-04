@@ -79,3 +79,7 @@ SceneHandler y las clases Menu e Info interactúan con GameController a través 
 EnemyController y Enemigo se encargan de la creación, movimiento y muerte de los enemigos, mientras que BulletMove se ocupa de los proyectiles, siendo un componente crucial para la interacción entre estos dos últimos.
 
 La reutilización de objetos en BulletMove (patrón Object Pool) y la gestión del estado del juego por GameController (patrón Singleton) permiten que el juego sea eficiente y optimizado.
+
+![Diagrama de clases](https://github.com/user-attachments/assets/ad612aee-4cdb-4ed9-8bab-13e3900d0687)
+
+
